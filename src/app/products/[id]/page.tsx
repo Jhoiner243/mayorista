@@ -4,7 +4,6 @@ import Image from "next/image";
 import Link from "next/link";
 import { use, useEffect, useState } from "react";
 import { ProductType } from "../../../types";
-import { formatCurrency } from "../../../utils/format-currency";
 
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:3003/api";
 
@@ -18,13 +17,17 @@ const ProductPage = ({ params }: { params: Promise<{ id: string }> }) => {
   useEffect(() => {
     const fetchProduct = async () => {
       try {
-        const response = await fetch(`${API_BASE_URL}/products/mayorista/${id}`);
+        const response = await fetch(`${API_BASE_URL}/products/${id}`);
+        if (response.status === 404) {
+          setProduct(null);
+          return;
+        }
         if (!response.ok) {
           throw new Error("Error al cargar producto");
         }
 
-        const data: ProductType = await response.json();
-        setProduct(data);
+        const text = await response.text();
+        setProduct(text ? (JSON.parse(text) as ProductType) : null);
       } catch (err) {
         setError(err instanceof Error ? err.message : "Error desconocido");
       } finally {
@@ -109,6 +112,7 @@ const ProductPage = ({ params }: { params: Promise<{ id: string }> }) => {
                   className={`object-cover transition-opacity duration-300 ${imageLoading ? 'opacity-0' : 'opacity-100'
                     }`}
                   onLoad={() => setImageLoading(false)}
+                  onError={() => setImageLoading(false)}
                   sizes="(max-width: 768px) 100vw, 50vw"
                 />
               </div>
@@ -130,16 +134,6 @@ const ProductPage = ({ params }: { params: Promise<{ id: string }> }) => {
                   </div>
                   <span className="text-sm text-gray-500">(5.0)</span>
                 </div>
-              </div>
-
-              {/* Price */}
-              <div className="border-b border-gray-200 pb-4">
-                <p className="text-4xl font-bold text-gray-900">
-                  {product.precio ? formatCurrency(product.precio) : "N/A"}
-                </p>
-                <p className="text-sm text-gray-500 mt-1">
-                  Precio incluye IVA
-                </p>
               </div>
 
               {/* Description */}
