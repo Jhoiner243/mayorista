@@ -4,7 +4,6 @@ import Image from "next/image";
 import Link from "next/link";
 import { use, useEffect, useState } from "react";
 import { ProductType } from "../../../types";
-import { formatCurrency } from "../../../utils/format-currency";
 
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:3003/api";
 
@@ -135,16 +134,6 @@ const ProductPage = ({ params }: { params: Promise<{ id: string }> }) => {
                   </div>
                   <span className="text-sm text-gray-500">(5.0)</span>
                 </div>
-              </div>
-
-              {/* Price */}
-              <div className="border-b border-gray-200 pb-4">
-                <p className="text-4xl font-bold text-gray-900">
-                  {product.precio ? formatCurrency(product.precio) : "N/A"}
-                </p>
-                <p className="text-sm text-gray-500 mt-1">
-                  Precio incluye IVA
-                </p>
               </div>
 
               {/* Description */}
