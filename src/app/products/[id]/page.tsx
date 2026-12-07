@@ -18,13 +18,17 @@ const ProductPage = ({ params }: { params: Promise<{ id: string }> }) => {
   useEffect(() => {
     const fetchProduct = async () => {
       try {
-        const response = await fetch(`${API_BASE_URL}/products/mayorista/${id}`);
+        const response = await fetch(`${API_BASE_URL}/products/${id}`);
+        if (response.status === 404) {
+          setProduct(null);
+          return;
+        }
         if (!response.ok) {
           throw new Error("Error al cargar producto");
         }
 
-        const data: ProductType = await response.json();
-        setProduct(data);
+        const text = await response.text();
+        setProduct(text ? (JSON.parse(text) as ProductType) : null);
       } catch (err) {
         setError(err instanceof Error ? err.message : "Error desconocido");
       } finally {
@@ -109,6 +113,7 @@ const ProductPage = ({ params }: { params: Promise<{ id: string }> }) => {
                   className={`object-cover transition-opacity duration-300 ${imageLoading ? 'opacity-0' : 'opacity-100'
                     }`}
                   onLoad={() => setImageLoading(false)}
+                  onError={() => setImageLoading(false)}
                   sizes="(max-width: 768px) 100vw, 50vw"
                 />
               </div>
